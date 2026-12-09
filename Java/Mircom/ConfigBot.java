@@ -79,6 +79,9 @@ public abstract class ConfigBot extends Thread implements DataEntryBot.PauseHand
             if(WAIT_FOR_READY) {
                 bot.enableReadyCheck(READY_TIMEOUT);
             }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     //Name printed in messages, e.g. "FX4000"

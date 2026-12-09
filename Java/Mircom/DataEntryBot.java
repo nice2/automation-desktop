@@ -54,11 +54,6 @@ public class DataEntryBot extends Robot {
         "java.exe", "javaw.exe", "explorer.exe"
     );
 
-public class DataEntryBot extends Robot {
-
-    private int delay = 200; //default 200. Delay time between key presses
-    private double DELAY_STRENGTH = 0; //Default 0. Multiply delay by this to determine final delay time
-
     public DataEntryBot(int delay) throws Exception {
         this.delay = delay;
     }
@@ -220,9 +215,7 @@ public class DataEntryBot extends Robot {
         if(!beforeInput()) {
             return;
         }
-        this.delay(delay);
-    }
-    public void clearText() {
+
         this.keyPress(KeyEvent.VK_CONTROL);
         this.keyPress(KeyEvent.VK_A);
         this.keyRelease(KeyEvent.VK_CONTROL);
