@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.awt.Font;
 import java.awt.Frame;
 import java.awt.event.MouseAdapter;
@@ -381,18 +382,14 @@ public class CheckerPanel extends JPanel {
         compare_button.addActionListener(e -> runCompare());
         correlate_button.setToolTipText("See and change the selected version's correlations (saved to a new copy of the job)");
         correlate_button.addActionListener(e -> runCorrelate());
-        //Two rows, so the buttons fit the narrow jobs list
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
-        row1.add(check_button);
-        row1.add(compare_button);
         close_button.setToolTipText("Close the selected file(s) or configurator(s) in this list (right-click for Close all). Files on disk are not touched.");
         close_button.addActionListener(e -> closeFiles(selectedFiles()));
-        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
-        row2.add(correlate_button);
-        row2.add(close_button);
-        JPanel buttons = new JPanel(new BorderLayout());
-        buttons.add(row1, BorderLayout.NORTH);
-        buttons.add(row2, BorderLayout.SOUTH);
+        //A grid, not a FlowLayout: in a narrow jobs list a FlowLayout wraps buttons onto a line that is cut off (Compare and Close vanished)
+        JPanel buttons = new JPanel(new GridLayout(2, 2, 4, 4));
+        buttons.add(check_button);
+        buttons.add(compare_button);
+        buttons.add(correlate_button);
+        buttons.add(close_button);
 
         JLabel hint = new JLabel("<html>Pick a version to check. Ctrl+click two versions to compare them. Correlate: see and change its correlations.</html>");
         hint.setForeground(MUTED_COLOR);
@@ -406,7 +403,9 @@ public class CheckerPanel extends JPanel {
         p.add(scroll, BorderLayout.CENTER);
         p.add(south, BorderLayout.SOUTH);
         p.setPreferredSize(new Dimension(200, 400));
-        p.setMinimumSize(new Dimension(150, 200));
+        //Never narrower than the buttons, whatever the font or screen scaling
+        java.awt.Insets edge = p.getInsets();
+        p.setMinimumSize(new Dimension(Math.max(150, buttons.getPreferredSize().width + edge.left + edge.right), 200));
         javax.swing.ToolTipManager.sharedInstance().registerComponent(tree);
         updateButtons();
         return p;
