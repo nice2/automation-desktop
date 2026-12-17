@@ -1,4 +1,8 @@
 var STARTING_NUMBER = 1; //Starting number for each color
+// Different starting numbers for specific colors, e.g. when adding zones to an existing job.
+// Colors not listed start at STARTING_NUMBER. Names: red, orange, yellow, green, cyan, blue,
+// purple, magenta, gray, black. Example: var START_AT = { red: 8, blue: 20 };
+var START_AT = {};
 var MARKER_SIZE = 18; //Text size of the created marking
 var USE_RECTANGLES = false; //Count rectangles instead of circles
 var SKIP_WHITE = true; // Skip white circles since they are harder to see
@@ -51,6 +55,7 @@ if (CLEAR_PREVIOUS) {
 var annots = doc.getAnnots() || [];
 var pages = new Array(doc.numPages);
 var color_count = {};
+var color_info = []; // each color found: its name and first number, for the console summary
 
 //Create empty arrays for each page
 for (var i = 0; i < pages.length; i++) {
@@ -87,11 +92,49 @@ for (var i = 0; i < pages.length; i++) {
         var annot = pages[i][j];
         var key = annot.fillColor.toString();
         if (color_count[key] == null) {
-            color_count[key] = STARTING_NUMBER;
+            var cname = colorName(annot.fillColor);
+            color_count[key] = START_AT[cname] != null ? START_AT[cname] : STARTING_NUMBER;
+            color_info.push({ key: key, name: cname, first: color_count[key] });
         }
         addColoredNumber(annot, color_count[key], obstacles, markers, words, bounds);
         color_count[key]++;
     }
+}
+
+// Summary in the console, so you can check each color started where you expected
+for (var i = 0; i < color_info.length; i++) {
+    var ci = color_info[i];
+    console.println(ci.name + ": numbered " + ci.first + " to " + (color_count[ci.key] - 1) +
+        (START_AT[ci.name] != null ? " (START_AT)" : ""));
+}
+for (var cname in START_AT) {
+    var found = false;
+    for (var i = 0; i < color_info.length; i++) if (color_info[i].name === cname) found = true;
+    if (!found) console.println("Warning: START_AT has '" + cname + "' but no " + cname + " circles were found");
+}
+
+// Name a fill color by its hue, so START_AT can say "red" instead of exact color values
+function colorName(c) {
+    var rgb = c;
+    try { rgb = color.convert(c, "RGB"); } catch (e) {}
+    if (!rgb || rgb[0] !== "RGB") return "black";
+    var r = rgb[1], g = rgb[2], b = rgb[3];
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
+    if (max < 0.15) return "black";
+    if (delta < 0.12) return "gray";
+    var hue;
+    if (max === r) hue = 60 * (((g - b) / delta) % 6);
+    else if (max === g) hue = 60 * ((b - r) / delta + 2);
+    else hue = 60 * ((r - g) / delta + 4);
+    if (hue < 0) hue += 360;
+    if (hue < 15 || hue >= 330) return "red";
+    if (hue < 45) return "orange";
+    if (hue < 70) return "yellow";
+    if (hue < 165) return "green";
+    if (hue < 195) return "cyan";
+    if (hue < 255) return "blue";
+    if (hue < 290) return "purple";
+    return "magenta";
 }
 
 function isMarker(annot) {
